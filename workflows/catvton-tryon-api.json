@@ -1,0 +1,76 @@
+{
+  "_comment": "ComfyUI API-format workflow for CatVTON virtual try-on. The Jazi app POSTs this (with person.png and garment.png as the two `images` array entries) to the worker-comfyui /run endpoint. Field names for `LayerMask: HumanPartsUltra` are derived from widget order in the upstream example (workflows/catvton-tryon-ui.json) and may need tweaking on first run — see README troubleshooting. CatVTONWrapper fields are documented.",
+  "1": {
+    "inputs": {
+      "image": "person.png",
+      "upload": "image"
+    },
+    "class_type": "LoadImage",
+    "_meta": { "title": "Person photo" }
+  },
+  "2": {
+    "inputs": {
+      "image": "garment.png",
+      "upload": "image"
+    },
+    "class_type": "LoadImage",
+    "_meta": { "title": "Garment photo" }
+  },
+  "3": {
+    "inputs": {
+      "image": ["1", 0],
+      "face": false,
+      "hair": false,
+      "glove": false,
+      "sunglasses": false,
+      "upper_clothes": true,
+      "dress": true,
+      "coat": false,
+      "socks": false,
+      "pants": false,
+      "jumpsuits": false,
+      "scarf": false,
+      "skirt": false,
+      "hat": false,
+      "neck": false,
+      "torso_skin": false,
+      "left_arm": false,
+      "right_arm": false,
+      "left_leg": false,
+      "right_leg": false,
+      "detail_method": "VITMatte",
+      "detail_erode": 8,
+      "detail_dilate": 6,
+      "black_point": 0.01,
+      "white_point": 0.99,
+      "process_detail": true,
+      "device": "cuda",
+      "max_megapixels": 2.0
+    },
+    "class_type": "LayerMask: HumanPartsUltra",
+    "_meta": { "title": "Auto-mask clothing region" }
+  },
+  "4": {
+    "inputs": {
+      "image": ["1", 0],
+      "mask": ["3", 1],
+      "refer_image": ["2", 0],
+      "steps": 25,
+      "mixed_precision": "fp16",
+      "seed": 42,
+      "control_after_generate": "randomize",
+      "mask_grow": 50,
+      "cfg": 3.0
+    },
+    "class_type": "CatVTONWrapper",
+    "_meta": { "title": "CatVTON try-on" }
+  },
+  "5": {
+    "inputs": {
+      "filename_prefix": "tryon",
+      "images": ["4", 0]
+    },
+    "class_type": "SaveImage",
+    "_meta": { "title": "Save result" }
+  }
+}

@@ -1,0 +1,12 @@
+.git
+.gitignore
+.github
+.runpod
+README.md
+*.md
+__pycache__
+*.pyc
+.venv
+.env
+.env.*
+workflows
